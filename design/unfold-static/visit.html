@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>落樱成｜到店指引房间静态稿</title>
+  <style>
+    :root{--paper:#fff8ef;--brown:#7a4d35;--line:#d7ad8d;--sage:#9d9d6d;--pink:#e9aaa1}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--brown);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+    .scene{position:relative;max-width:1920px;margin:auto;line-height:0}.scene img{display:block;width:100%;height:auto}.hit{position:absolute;display:block;font-size:0}.hit:focus-visible{outline:3px solid var(--brown);outline-offset:4px;background:#fff8ef55}.previous-room{left:1.5%;top:45%;width:5%;height:7%}.next-room{right:1.5%;top:45%;width:5%;height:7%}.more-hit{left:44.5%;top:86.5%;width:11%;height:6%;border-radius:30px}
+    .notes{max-width:1250px;margin:0 auto;padding:100px 32px 125px}.eyebrow{letter-spacing:.17em;text-transform:uppercase;font-size:12px;color:#a9795f}.notes h1{font-family:Georgia,"STSong",serif;font-weight:500;font-size:42px;margin:10px 0 15px}.notes>p{max-width:820px;font-size:15px;line-height:1.8;color:#876b5a}.route-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:45px}.route-card{padding:30px 32px;background:#fffdf8;border:1px solid var(--line);box-shadow:0 12px 25px #8b624221}.route-card.metro{border-top:5px solid var(--sage)}.route-card.bus{border-top:5px solid var(--pink)}.route-card h2{font:500 26px Georgia,"STSong",serif;margin:0 0 21px}.route-row{display:flex;justify-content:space-between;gap:20px;border-top:1px dashed var(--line);padding:16px 0;color:#896d5b;font-size:14px}.route-row span:last-child{text-align:right}.address{margin-top:25px;padding:23px 32px;background:#f6e7d8;border:1px solid var(--line);font-size:15px}.address strong{margin-right:20px}.review-note{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;color:#876b5a;font-size:13px;line-height:1.7}.review-note a{color:var(--brown);text-decoration:underline;text-underline-offset:3px}
+    @media(max-width:750px){.route-grid{grid-template-columns:1fr}.notes{padding-top:55px}.notes h1{font-size:30px}}
+  </style>
+</head>
+<body>
+  <main>
+    <figure class="scene" id="room" aria-label="到店指引立体书房间静态画面"><img src="assets/visit-room-cube-1920x1080.png" width="1920" height="1080" alt="暖色水彩立体书小房间：左侧纸片地铁入口、右侧纸片公交站与小公交车，绿色与粉色的点状步行路线在菱形纸底上汇向后方中央的猫咖门口；标题、左右箭头和了解更多按钮位于房间外">
+      <a class="hit previous-room" href="menu.html" aria-label="上一间：菜单与价格"></a>
+      <a class="hit more-hit" href="#visit-details" aria-label="了解更多到店信息"></a>
+      <a class="hit next-room" href="events.html" aria-label="下一间：活动"></a>
+    </figure>
+    <section class="notes" id="visit-details"><div class="eyebrow">静态评审 · 二级内容占位</div><h1>怎样到店</h1><p>房间内用两条颜色不同的点状路线表达“地铁、公交都通往落樱成”。实际线路、站点、出口、步行时间和店铺地址未提供，因此下方只保留需要填写的字段。</p>
+      <div class="route-grid"><section class="route-card metro"><h2>乘地铁</h2><div class="route-row"><span>线路与站点</span><span>待确认</span></div><div class="route-row"><span>出站口</span><span>待确认</span></div><div class="route-row"><span>步行路线与时间</span><span>待确认</span></div></section><section class="route-card bus"><h2>乘公交</h2><div class="route-row"><span>线路与下车站</span><span>待确认</span></div><div class="route-row"><span>下车后的步行路线</span><span>待确认</span></div><div class="route-row"><span>步行时间</span><span>待确认</span></div></section></div>
+      <div class="address"><strong>店铺地址</strong><span>待确认 · 后续可补地图链接与地标照片</span></div>
+      <p class="review-note">左箭头返回<a href="menu.html">菜单与价格静态房间</a>；右箭头进入<a href="events.html">活动静态房间</a>。本页只确认展开后的场景与信息区块，镜头拉近和翻页行为留待交互轮设计。</p>
+    </section>
+  </main>
+</body>
+</html>
