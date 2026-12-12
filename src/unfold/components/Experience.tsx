@@ -25,6 +25,9 @@ export default function Experience() {
   const [tex, setTex] = useState<BookTextures | null>(null);
   const [room, setRoom] = useState(0); // logical index
   const [open, setOpen] = useState(false);
+  const [zooming, setZooming] = useState(false);
+  const [captionRoom, setCaptionRoom] = useState<number | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [catView, setCatView] = useState<string | null>(null);
   const [menuView, setMenuView] = useState<string | null>(null);
   const [visitView, setVisitView] = useState<string | null>(null);
@@ -79,7 +82,7 @@ export default function Experience() {
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (catView || menuView || visitView || eventView || aboutView) return; // the open content sheet handles its own keys
+      if (zooming || catView || menuView || visitView || eventView || aboutView) return;
       if (ev.key === "ArrowRight") {
         if (open) goTo(room + 1);
       } else if (ev.key === "ArrowLeft") {
@@ -91,7 +94,7 @@ export default function Experience() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, room, goTo, setBookOpen, catView, menuView, visitView, eventView, aboutView]);
+  }, [open, room, goTo, setBookOpen, zooming, catView, menuView, visitView, eventView, aboutView]);
 
   // Drag sideways to page through: content follows your finger.
   const onDown = (ev: React.PointerEvent) => {
@@ -117,17 +120,36 @@ export default function Experience() {
     goTo(logicalOf(Math.round(book.f)));
   };
 
-  const current = ROOMS[room];
-
   return (
-    <main className="stage">
+    <main className={open ? "stage is-open" : "stage"} data-zooming={zooming}>
+      <aside className="brand" inert={open}>
+        <div className="brand-content">
+          <div className="brand-cat">
+            <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+              <filter id="cat-paper" colorInterpolationFilters="sRGB">
+                <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -4 0 0 3.85" />
+              </filter>
+            </svg>
+            <img src={`${import.meta.env.BASE_URL}assets/sakura-cat.jpg`} alt="" />
+          </div>
+          <h1>SAKURA<br />CITY</h1>
+          <div className="brand-name">落樱成 CATCAFE</div>
+        </div>
+        <a className="brand-social" href="https://xhslink.com/o/5wgliIMrUiZ" target="_blank" rel="noopener noreferrer">
+          <img src={`${import.meta.env.BASE_URL}assets/xiaohongshu.png`} alt="落樱成小红书" />
+        </a>
+      </aside>
       <header className="topbar" aria-hidden="true" />
+      <div ref={frame} aria-hidden="true" />
 
       <div className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {tex && (
           <Canvas orthographic flat linear dpr={[1, 2]} camera={{ position: [0, 2, 10], zoom: 200, near: 0.1, far: 100 }} gl={{ alpha: true, antialias: true }}>
             <Book
               tex={tex}
+              frame={frame}
+              onZoomChange={setZooming}
+              onCaptionChange={setCaptionRoom}
               onSpot={(li, spot) => {
                 // move in on the spot, then open its close-up
                 book.zoomTarget = 1;
@@ -170,14 +192,20 @@ export default function Experience() {
       </button>
 
       <footer className="caption">
-        {open ? (
-          <>
-            <div className="room-name">{current.name}</div>
-            {room === 0 && !catView && <button className="more-cats" type="button" onClick={() => setCatView("list")}>了解更多</button>}
-          </>
-        ) : (
-          <div className="room-mood">点击封面打开</div>
-        )}
+        {ROOMS.map(({ name }, index) => {
+          const visible = open && captionRoom === index && room === index;
+          return (
+            <div className="room-title" key={name} aria-hidden={!visible} inert={!visible}>
+              <img className="room-name" src={`${import.meta.env.BASE_URL}assets/room-titles/${name}.png`} alt={name} />
+              {index === 0 && (
+                <button className="more-cats" type="button" disabled={zooming || !!catView} onClick={() => setCatView("list")}>
+                  了解更多
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {!open && <div className="room-mood">点击封面打开</div>}
       </footer>
       {catView && <CatProfiles view={catView} onSelect={setCatView} onClose={() => { setCatView(null); book.zoomTarget = 0; }} />}
       {menuView && <MenuDetails view={menuView} onClose={() => { setMenuView(null); book.zoomTarget = 0; }} />}

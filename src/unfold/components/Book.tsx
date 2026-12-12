@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
@@ -137,8 +137,31 @@ function makeCutoutShadow(texture: THREE.Texture) {
   });
 }
 
-export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room: number, spot: string) => void }) {
+type BookProps = {
+  tex: BookTextures;
+  frame: RefObject<HTMLDivElement | null>;
+  onZoomChange: (zooming: boolean) => void;
+  onCaptionChange: (room: number | null) => void;
+  onSpot: (room: number, spot: string) => void;
+};
+
+export default function Book({ tex, frame, onZoomChange, onCaptionChange, onSpot }: BookProps) {
   const { camera, size } = useThree();
+  const zooming = useRef(false);
+  const caption = useRef<number | null>(null);
+  const framing = useRef({ height: size.height, center: size.height / 2 });
+  // Fit the book between the controls, but let the scene render past them.
+  useLayoutEffect(() => {
+    const area = frame.current;
+    if (!area) return;
+    const measure = () => {
+      framing.current = { height: area.offsetHeight, center: area.offsetTop + area.offsetHeight / 2 };
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [frame]);
 
   // ---- static pieces ------------------------------------------------------
   const pageGeo = useMemo(() => {
@@ -306,6 +329,13 @@ export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room
       // Pop-ups are drawn for the fully open room seen head-on, so they only appear once the
       // room has settled at a right angle and fade out as soon as it starts to fold.
       const rise = smooth((open - 0.965) / 0.035) * smooth((book.open - 0.96) / 0.04);
+      if (p === Math.round(f)) {
+        const next = rise > 0.1 && book.openTarget ? logicalOf(p) : null;
+        if (caption.current !== next) {
+          caption.current = next;
+          onCaptionChange(next);
+        }
+      }
       const mid = (a + b) / 2;
       const dA = dirOf(a);
       const dB = dirOf(b);
@@ -361,9 +391,13 @@ export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room
     const pitch = THREE.MathUtils.degToRad(8 + 24 * e);
     const dF = dirOf(gF);
     target.set(L / 2 + (dF[0] * 0.45 - L / 2) * e, H / 2 + (0.5 - H / 2) * e, dF[2] * 0.45 * e);
-    // moving in on a journal spot
     book.zoom += (book.zoomTarget - book.zoom) * (1 - Math.exp(-dt * 6));
     const zm = smooth(book.zoom);
+    const movingIn = book.zoomTarget > 0 || zm > 0.015;
+    if (zooming.current !== movingIn) {
+      zooming.current = movingIn;
+      onZoomChange(movingIn);
+    }
     target.x += (book.zoomAt[0] - target.x) * zm;
     target.y += (book.zoomAt[1] - target.y) * zm;
     target.z += (book.zoomAt[2] - target.z) * zm;
@@ -378,10 +412,14 @@ export default function Book({ tex, onSpot }: { tex: BookTextures; onSpot: (room
     for (const room of popups) for (const piece of room) piece.mat.uniforms.uFront.value.copy(frontDirection);
     // tall enough for the folded page stacks, which rise well above the open room
     const viewH = 1.7 + 0.42 * e;
-    const narrow = size.width < 640;
-    const viewW = (narrow ? 1.35 : 1.9) + (narrow ? 0.65 : 0.8) * e;
+    const narrow = size.width <= 640;
+    // Reserve the left panel and both arrow hit areas until the cover opens.
+    const coverWidth = narrow ? 1.35 : size.width / (size.width * 0.55 - 228);
+    const viewW = THREE.MathUtils.lerp(coverWidth, narrow ? 2 : 2.7, e);
     const ortho = camera as THREE.OrthographicCamera;
-    ortho.zoom = Math.min(size.height / viewH, size.width / viewW) * (1 + 2.6 * zm);
+    const { height, center } = framing.current;
+    ortho.zoom = Math.min(Math.max(1, height) / viewH, size.width / viewW) * (1 + 2.6 * zm);
+    ortho.translateY((center - size.height / 2) * (1 - zm) / ortho.zoom);
     ortho.updateProjectionMatrix();
   });
 
