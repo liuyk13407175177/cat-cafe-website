@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import Book from "./Book";
 import CatProfiles from "./CatProfiles";
+import CatArchive from "./CatArchive";
 import MenuDetails from "./MenuDetails";
 import VisitDetails from "./VisitDetails";
 import EventDetails from "./EventDetails";
@@ -207,7 +208,8 @@ export default function Experience() {
         })}
         {!open && <div className="room-mood">点击封面打开</div>}
       </footer>
-      {catView && <CatProfiles view={catView} onSelect={setCatView} onClose={() => { setCatView(null); book.zoomTarget = 0; }} />}
+      {catView === "list" && <CatArchive onClose={() => setCatView(null)} />}
+      {catView && catView !== "list" && <CatProfiles view={catView} onClose={() => { setCatView(null); book.zoomTarget = 0; }} />}
       {menuView && <MenuDetails view={menuView} onClose={() => { setMenuView(null); book.zoomTarget = 0; }} />}
       {visitView && <VisitDetails view={visitView} onClose={() => { setVisitView(null); book.zoomTarget = 0; }} />}
       {eventView && <EventDetails view={eventView} onClose={() => { setEventView(null); book.zoomTarget = 0; }} />}

@@ -1,0 +1,188 @@
+.cat-archive {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  color: #79452a;
+  font-family: "Microsoft YaHei", sans-serif;
+  --header: clamp(72px, 15vh, 155px);
+}
+.cat-archive[open] { display: grid; grid-template-rows: var(--header) minmax(0,1fr); }
+.cat-archive button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cat-archive header { position: relative; display: grid; place-items: center; }
+.cat-archive header > img { height: calc(var(--header) * .63); }
+.archive-back img { height: 1.8em; margin-inline: -.66em; }
+.cat-archive header::after {
+  content: ""; position: absolute; top: 81%; width: calc(var(--header) * 1.65);
+  height: 5%; background: #f9b39e99; border-radius: 100% 50%; transform: rotate(-1deg);
+}
+.cat-archive .archive-back {
+  position: absolute; left: 4%; display: flex; align-items: center; gap: 8px;
+  font-size: clamp(16px,1.65vw,27px);
+}
+.cat-archive svg { width: 1.8em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.archive-back:hover { transform: translateX(-3px); }
+.archive-body { position: relative; display: grid; place-items: center; min-height: 0; }
+.photo-stack {
+  position: relative;
+  width: min(94vw, 170vh);
+  aspect-ratio: 2.15;
+  container-type: inline-size;
+  transition: translate .55s ease;
+  translate: 0 -4%;
+}
+.photo-stack[data-open=true] { translate: 0 0; }
+.folder-flap, .photo-stack::before {
+  position: absolute;
+  width: 40%; left: 30%; bottom: 21%;
+  transform-origin: bottom;
+  transition: transform .48s ease, bottom .5s ease;
+}
+.photo-stack::before {
+  content: ""; height: 24cqw; background: #c48b59; border-radius: 2cqw;
+  box-shadow: 0 1cqw 2cqw #633b1730;
+}
+.folder-flap { z-index: 9; filter: drop-shadow(0 -.4cqw .45cqw #70442633); }
+.folder-flap img { width: 100%; display: block; filter: saturate(.78) brightness(1.06); }
+.archive-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("/assets/cats/archive-portraits.png") no-repeat;
+  background-size: 302% 302%;
+}
+.cat-archive .print, .print-face {
+  background: #fffcf6;
+  padding: .85cqw .85cqw 2cqw;
+  box-shadow: 0 .35cqw 1cqw #67340938;
+  border-radius: .2cqw;
+}
+.print {
+  position: absolute; width: 18%; left: 41%; top: 23%;
+  z-index: calc(5 - var(--depth));
+  transform: translateX(calc(var(--slot) * 1.8cqw)) rotate(calc(var(--slot) * 2deg));
+  transition: transform .54s cubic-bezier(.25,.8,.24,1), translate .23s, top .52s;
+}
+.photo-stack[data-open=false] .print { pointer-events: none; }
+.photo-stack[data-open=false] .folder-flap::before {
+  content: ""; position: absolute; inset: -15% 0 0;
+}
+.photo-stack[data-open=false]:has(.folder-flap:is(:hover,:focus-visible)) .print {
+  top: 9%;
+  transform: translateX(calc(var(--slot) * 2.1cqw)) rotate(calc(var(--slot) * 3deg));
+}
+.photo-stack[data-open=false] .folder-flap:hover { transform: perspective(65cqw) rotateX(-12deg); }
+.photo-stack[data-open=true]::before, .photo-stack[data-open=true] .folder-flap {
+  bottom: 7%;
+  transform: perspective(95cqw) rotateX(-42deg) scaleX(1.03);
+}
+.photo-stack[data-open=true] .print {
+  top: 12%;
+  transform: translate(calc(var(--slot) * 9.1cqw), calc(var(--drop) * .86cqw)) rotate(calc(var(--slot) * 10deg));
+}
+.photo-stack[data-open=true] .print:is(:hover,:focus-visible) { z-index: 10; translate: 0 -2cqw; }
+.archive-focus {
+  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center;
+  backdrop-filter: blur(5px); background: #fff3df4d; perspective: 1200px;
+}
+.cat-archive .expanded-id {
+  position: relative; width: min(82vw, 106vh, 840px); container-type: inline-size;
+  margin-bottom: 5vh; perspective: 1200px;
+}
+.archive-card { position: relative; container-type: inline-size; }
+.card-main { display: block; width: 100%; perspective: 1200px; }
+.card-sides {
+  display: block;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .52s ease-in-out;
+}
+.card-sides[data-photo=true] { transform: rotateY(-180deg); }
+.card-sides[data-preview=true][data-photo=false] {
+  @starting-style { transform: rotateY(-180deg); transition-delay: .2s; }
+}
+.print-face {
+  position: absolute; width: 55%; left: 22.5%; top: 0;
+  transform: rotateY(180deg);
+}
+.print-face, .identity { backface-visibility: hidden; }
+.cat-archive .flip-card {
+  position: absolute; right: 5%; bottom: 5%;
+  display: flex; gap: .32em; align-items: center;
+  background: #f9d6c1; border-radius: 2em;
+  font: 500 clamp(12px, 3.35cqw, 18px)/1.25 "Microsoft YaHei", sans-serif;
+  padding: .35em .72em;
+  box-shadow: 0 1px 3px #86481b26;
+  transition: right .52s ease-in-out;
+}
+.card-main:has([data-photo=true]) + .flip-card { right: 20%; }
+.flip-card:hover { background: #ffc6ac; }
+.flip-card svg { width: 1.15em; height: 1.15em; stroke-width: 1.8; }
+.cat-archive .browse-ids {
+  position: absolute; bottom: 2%; transform: rotate(90deg); font-size: 24px;
+  display: grid; place-items: center;
+}
+.archive-grid {
+  width: 100%; height: 100%; overflow-y: auto; padding: 2vh 4vw 6vh; outline: none;
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-content: start;
+  gap: 2vw; scrollbar-color: #dba38c transparent;
+}
+.grid-entry {
+  animation: file-card .55s backwards;
+  transition: translate .2s;
+}
+.grid-entry:hover { translate: 0 -4px; }
+@keyframes file-card {
+  from { opacity: 0; transform: translateY(50px) perspective(650px) rotateY(-85deg); }
+  to { opacity: 1; transform: none; }
+}
+.identity {
+  display: flex; align-items: center; gap: 5%; padding: 5%; text-align: left;
+  aspect-ratio: 1.64; width: 100%; border-radius: 3.5cqw;
+  background: linear-gradient(120deg,#fffcf3,#ffeed9);
+  outline: 1px solid #dba775; outline-offset: -1.65cqw;
+  box-shadow: 0 1.2cqw 2.8cqw #90603c36, inset 0 0 4cqw #f4cd995c;
+  position: relative;
+}
+.archive-mark {
+  position: absolute; top: 6%; right: 5%; width: 14%; aspect-ratio: 1.4;
+  overflow: hidden; mix-blend-mode: multiply;
+}
+/* Isolate the cat and flower inside the original square cover logo. */
+.archive-mark::before {
+  content: ""; position: absolute; width: 156.25%; aspect-ratio: 1;
+  top: -31%; left: -26%;
+  background: url("/assets/cat-cafe-logo-reference-v1.jpg") center / contain;
+  clip-path: polygon(15% 44%,24% 44%,25% 40%,27% 37.5%,32% 35%,39% 33.8%,39.4% 30%,43% 26%,48% 25%,60% 12%,81% 12%,81% 61%,15% 61%);
+}
+.portrait-frame {
+  position: relative; width: 49%; background: #fffefa; padding: 1.5cqw;
+  box-shadow: 0 .6cqw 1.3cqw #76472333; transform: rotate(-2deg);
+}
+.portrait-frame::before {
+  content: ""; position: absolute; width: 44%; height: 11%; top: -2%; left: -6%;
+  transform: rotate(-17deg); opacity: .88; background-color: #fff5e9;
+  background-image: linear-gradient(90deg,#e78b8366 50%,transparent 50%),linear-gradient(#e78b8366 50%,transparent 50%);
+  background-size: 3cqw 3cqw;
+}
+.grid-entry:nth-child(3n+2) .portrait-frame::before { filter: hue-rotate(75deg); }
+.grid-entry:nth-child(3n) .portrait-frame::before { filter: hue-rotate(28deg); }
+.identity-copy { width: 46%; display: grid; font-size: 3.45cqw; padding-bottom: 7cqw; }
+.identity-copy strong { font: bold 7.4cqw/1.6 "STKaiti", KaiTi, serif; }
+.identity-copy > span { border-bottom: 1px dashed #d3a779; padding: 1.4cqw 0; }
+.identity-copy b { display: inline-block; background: #fbd8c1; font-weight: 500; padding: .3cqw 1.7cqw; border-radius: 3cqw; margin-right: 2cqw; }
+@media(max-width: 950px) { .archive-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 600px) { .archive-grid { grid-template-columns: 1fr; gap: 22px; } }
+@media(prefers-reduced-motion: reduce) {
+  .cat-archive * { transition: none !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
+}

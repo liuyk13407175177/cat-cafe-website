@@ -44,12 +44,15 @@ body {
   initial-value: 100%;
 }
 
+.stage, .cat-archive {
+  background: radial-gradient(ellipse, #fffaf270, transparent 80%),
+    url("/assets/argyle.svg") center / clamp(152px, 16vw, 340px) auto;
+}
+
 .stage {
   --panel: 37vw;
   --shift: calc(var(--panel) / 2);
   --slide: 580ms cubic-bezier(.33, 0, .18, 1);
-  background: radial-gradient(ellipse, #fffaf270, transparent 80%),
-    url("/assets/argyle.svg") center / clamp(152px, 16vw, 340px) auto;
   position: fixed;
   inset: 0;
   display: grid;
